@@ -45,7 +45,7 @@ a{color:var(--green)}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 11px;font-size:14px;min-height:40px}
 .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:light-dark(#fff,#0F1714);font-weight:600}
 .seg{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{white-space:pre-line;line-height:1.3;border:0;border-right:1px solid var(--line);background:var(--card);padding:10px 2px;font-size:13px;min-height:44px}
+.seg button{white-space:pre;line-height:1.3;border:0;border-right:1px solid var(--line);background:var(--card);padding:10px 2px;font-size:13px;min-height:44px}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--green);color:light-dark(#fff,#0F1714);font-weight:600}
 .rank{display:grid;gap:9px}
@@ -190,7 +190,7 @@ tr.sel td{background:var(--soft)}
 <header class="top"><div class="wrap">
   <a class="logo" href="#map"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#17664F"/><path d="M4 26 12 13l5 7 4-5 9 11Z" fill="#fff"/><circle cx="24" cy="8.5" r="3.2" fill="#F09A36"/></svg>앞산 창업<b>ON</b></a>
   <div class="mode" role="group" aria-label="화면 모드"><button type="button" data-m="user" aria-pressed="true">예비창업자 모드</button><button type="button" data-m="admin" aria-pressed="false">행정담당자 모드</button></div>
-  <nav class="nav u" aria-label="예비창업자 메뉴"><a href="#map">상권 지도</a><a href="#compass">상권나침반</a><a href="#brake">행정 브레이크</a><a href="#chat">정책 챗봇</a><a href="#plan">데이터와 추진</a></nav>
+  <nav class="nav u" aria-label="예비창업자 메뉴"><a href="#map">상권 지도</a><a href="#compass">상권나침반</a><a href="#riskdx">창업 리스크 진단</a><a href="#brake">행정 브레이크</a><a href="#chat">정책 챗봇</a><a href="#plan">데이터와 추진</a></nav>
   <nav class="nav ad" aria-label="행정담당자 메뉴"><a href="#dash">상권 대시보드</a><a href="#sim">낙수효과 시뮬레이터</a><a href="#risk">폐업 조기경보</a><a href="#permit">인허가 민원 분석</a><a href="#plan">데이터와 추진</a></nav>
 </div></header>
 
@@ -221,6 +221,14 @@ tr.sel td{background:var(--soft)}
   <div class="two">
     <div class="panel" id="form"></div>
     <div class="cards" id="results"></div>
+  </div>
+</div></section>
+
+<section class="band u" id="riskdx" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><div><h2>창업 리스크 진단, 내 계획은 얼마나 안전할까</h2><p>업종, 상권, 자금, 임대료, 경험을 넣으면 AI가 손익분기, 자금 여유, 경쟁, 상권 추세를 함께 따져 창업 위험도를 진단하고 줄이는 방법을 알려 줍니다.</p></div></div>
+  <div class="two">
+    <div class="panel" id="dxForm"></div>
+    <div class="cards" id="dxOut" aria-live="polite"></div>
   </div>
 </div></section>
 
@@ -337,7 +345,7 @@ const seg=(el,items,key,cb)=>{el.innerHTML=items.map(([k,l])=>`<button type="but
 function drawMap(){
   const sel=A.find(a=>a.id===S.area);
   $('areas').innerHTML=[['all','전체']].concat(A.map(a=>[a.id,a.name])).map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${S.area===k}">${esc(l)}</button>`).join('');
-  seg($('metrics'),M,'metric',()=>{S.base='abs'});seg($('bases'),[['abs','절대값'],['chg','전 분기 대비 증감']],'base');seg($('qs'),Q.map((l,i)=>[i,l.replace(' 분기','\n분기')]),'q');
+  seg($('metrics'),M,'metric',()=>{S.base='abs'});seg($('bases'),[['abs','절대값'],['chg','전 분기 대비 증감']],'base');seg($('qs'),Q.map((l,i)=>[i,l.replace(' ','\n')]),'q');
   [...$('metrics').children].forEach(b=>b.setAttribute('aria-pressed',S.base==='abs'&&b.dataset.k===S.metric));
   const sorted=A.slice().sort((x,y)=>val(y)-val(x)),mx=Math.max(...A.map(a=>Math.abs(val(a))||1));
   const box=$('mapbox');box.querySelectorAll('.mk').forEach(n=>n.remove());
@@ -381,6 +389,44 @@ function recalc(){
 $('form').onclick=e=>{const b=e.target.closest('button'),g=e.target.closest('[data-f]');if(b&&g){F[g.dataset.f]=b.textContent;recalc()}};
 $('results').onclick=e=>{const b=e.target.closest('[data-go]');if(b){S.area=b.dataset.go;drawMap();$('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
 recalc();
+
+/* 창업 리스크 진단 */
+const DB={'카페/디저트':{p:6500,cr:.35,lab:250,init:6000,avg:90,sh:a=>a.mix[0]},'한식 음식점':{p:11000,cr:.40,lab:400,init:7000,avg:70,sh:a=>a.mix[1]},'주점':{p:25000,cr:.38,lab:350,init:6500,avg:35,sh:a=>a.mix[2]},'베이커리':{p:5000,cr:.40,lab:300,init:8000,avg:110,sh:a=>a.mix[0]},'공방/소품':{p:30000,cr:.50,lab:150,init:3000,avg:12,sh:a=>Math.round(a.mix[3]*.4)}};
+const DX={biz:'카페/디저트',area:'cafe',T:10000,L:40,R:250,exp:'없음'};
+const EXP={'없음':75,'1년 미만':55,'1~3년':30,'3년 이상':15};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v))),man=v=>Math.round(v).toLocaleString()+'만 원';
+function dxForm(){
+  const ch=(k,l,o)=>`<div style="margin-bottom:14px"><div class="lbl">${l}</div><div class="chips" data-d="${k}">${o.map(([v,t])=>`<button type="button" class="chip" data-k="${v}" aria-pressed="${DX[k]===v}">${esc(t)}</button>`).join('')}</div></div>`;
+  const rg=(k,l,mn,mx,st,u)=>`<div style="margin-bottom:14px"><div class="lbl"><label for="dx_${k}">${l}</label><span class="rngv" id="dxv_${k}">${DX[k].toLocaleString()}${u}</span></div><input class="rng" type="range" id="dx_${k}" data-r="${k}" data-u="${u}" min="${mn}" max="${mx}" step="${st}" value="${DX[k]}"></div>`;
+  $('dxForm').innerHTML=ch('biz','희망 업종',Object.keys(DB).map(k=>[k,k]))+ch('area','희망 상권',A.map(a=>[a.id,a.name]))+rg('T','총 창업 자금',3000,20000,500,'만 원')+rg('L','그중 대출 비율',0,80,10,'%')+rg('R','월 임대료',100,600,10,'만 원')+ch('exp','같은 업종 운영 경험',Object.keys(EXP).map(k=>[k,k]))+'<p style="font-size:13px;color:var(--sub);margin:0">객단가, 원가율, 인건비, 초기 비용, 상권 평균 고객 수는 시연용 가정값입니다. 실제 서비스에서는 업종별 통계로 바꿉니다.</p>';
+  dxOut()}
+function dxCalc(){const d=DB[DX.biz],a=A.find(x=>x.id===DX.area),loan=DX.T*DX.L/100,int=loan*.05/12,fixed=DX.R+d.lab+80+int,be=fixed/(1-d.cr),daily=Math.round(be*10000/d.p/26),avg=Math.round(d.avg*a.demand/80),ratio=daily/avg;
+  const init=d.init+DX.R*10,remain=DX.T-init,run=remain>0?Math.round(remain/(fixed*.5)*10)/10:0,share=d.sh(a);
+  const R=[['profit','수익성 (손익분기)',cl((ratio-.5)*100,5,95)],['fund','자금 여유',remain<=0?95:run>=12?10:cl(100-run*8,10,95)],['comp','경쟁 강도',cl(share*1.6,5,95)],['trend','상권 추세',a.t[4]<a.t[3]?70:a.t[4]-a.t[0]>=5?15:35],['exp','운영 경험',EXP[DX.exp]],['debt','부채 부담',cl(DX.L*1.1,5,95)]];
+  const W={profit:.25,fund:.2,comp:.2,trend:.1,exp:.15,debt:.1},tot=Math.round(R.reduce((s,r)=>s+r[2]*W[r[0]],0));
+  return{d,a,loan,int,fixed,be,daily,avg,ratio,init,remain,run,share,R,tot,lv:tot<40?'ok':tot<60?'mid':'hi'}}
+function dxOut(){const c=dxCalc(),{d,a}=c,lvT={ok:'낮음',mid:'보통',hi:'높음'};
+  const rentNeed=Math.floor((.8*c.avg*d.p*26/10000*(1-d.cr)-(c.fixed-DX.R))/10)*10;
+  const TX={profit:rentNeed>=50&&rentNeed<DX.R?`하루 ${c.daily}명이 와야 본전인데 ${a.name}의 ${DX.biz} 평균은 약 ${c.avg}명입니다. 월 임대료를 ${rentNeed}만 원 이하로 낮추면 손익분기 고객이 상권 평균의 80% 수준이 됩니다.`:`하루 ${c.daily}명이 와야 본전인데 ${a.name}의 ${DX.biz} 평균은 약 ${c.avg}명입니다. 임대료만으로는 맞추기 어려워 객단가를 높이는 메뉴 구성이나 인건비 조정을 함께 검토하세요.`,
+   fund:c.remain<=0?`창업 자금이 초기 비용(인테리어, 설비, 보증금 약 ${man(c.init)})보다 부족합니다. 점포 규모를 줄이거나 자금 계획을 다시 세우세요.`:`초기 비용을 쓰고 남는 운영자금이 약 ${c.run}개월치입니다. 첫 6개월은 매출이 적은 경우가 많아 6개월치 이상 남겨 두고, 소상공인 정책자금을 함께 알아보세요.`,
+   comp:`${a.name}은 ${DX.biz} 비중이 ${c.share}%로 높습니다. 상권나침반에서 경쟁이 덜한 골목을 비교하거나 차별화 메뉴를 준비하세요.`,
+   trend:`${a.name}은 최근 점포가 줄고 있습니다. 주중과 주말 유동 인구를 현장에서 직접 세어 보세요.`,
+   exp:`같은 업종 경험이 ${DX.exp}입니다. 남구와 대구시의 창업 교육, 멘토링을 먼저 받으면 초기 실패 위험을 줄일 수 있습니다.`,
+   debt:`대출 비중이 ${DX.L}%라 월 이자만 약 ${man(c.int)}입니다. 자기자본 비중을 늘리거나 저금리 정책자금을 확인하세요.`};
+  const top=c.R.filter(r=>r[2]>=50).sort((x,y)=>y[2]-x[2]).slice(0,3);
+  const col=v=>v>=60?'#B3261E':v>=40?'var(--lamp)':'var(--green)';
+  $('dxOut').innerHTML=`<article class="panel res${c.lv==='ok'?' best':''}" style="grid-template-columns:170px minmax(0,1fr) minmax(0,1fr)">
+   <div><span class="lvl ${c.lv}">창업 리스크 ${lvT[c.lv]}</span><div style="font-size:12px;color:var(--sub);margin-top:12px">위험 점수 (낮을수록 안전)</div><div class="score" style="color:${col(c.tot)}">${c.tot}<small> / 100</small></div><div style="font-size:13px;color:var(--sub);margin-top:6px">${esc(a.name)}, ${esc(DX.biz)}</div></div>
+   <div><div class="lbl">항목별 위험도</div>${c.R.map(r=>`<div class="part"><span>${r[1]}</span><span class="bar"><i style="width:${r[2]}%;background:${col(r[2])}"></i></span><span class="val">${r[2]}</span></div>`).join('')}</div>
+   <div><div class="lbl">숫자로 보는 내 계획</div><div class="facts">${[['월 고정비',man(c.fixed)],['손익분기 매출 (월)',man(c.be)],['하루 손익분기 고객',c.daily+'명'],['상권 평균 고객 (추정)',c.avg+'명'],['운영자금 여유',c.remain<=0?'부족':c.run+'개월']].map(f=>`<div><span>${f[0]}</span><b style="font-weight:600">${f[1]}</b></div>`).join('')}</div></div>
+  </article>
+  <div class="panel"><div class="ai"><b>AI 리스크 처방</b>${top.length?'위험도가 높은 순서로 먼저 손볼 곳입니다.':'큰 위험 요인은 보이지 않습니다. 점포를 정했다면 계약 전에 행정 브레이크로 건물과 인허가를 점검하세요.'}<span class="src">진단은 참고용이며 매출이나 성공을 보장하지 않습니다</span></div>
+   ${top.map((r,i)=>`<div class="risk"><span><span class="lvl ${r[2]>=60?'hi':'mid'}" style="font-size:12px;padding:2px 7px">${i+1}순위</span></span><div><b>${r[1]} <span style="color:var(--sub);font-weight:400;font-size:13px">위험도 ${r[2]}</span></b>${esc(TX[r[0]])}</div></div>`).join('')}
+   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="gobtn" data-go="compass">상권나침반으로 골목 비교</button><button type="button" class="gobtn" data-go="chat">정책 챗봇에 지원사업 묻기</button><button type="button" class="gobtn" data-go="brake">행정 브레이크로 점포 점검</button></div></div>`;
+}
+$('dxForm').onclick=e=>{const b=e.target.closest('button'),g=e.target.closest('[data-d]');if(b&&g){DX[g.dataset.d]=b.dataset.k;dxForm()}};
+$('dxForm').oninput=e=>{const k=e.target.dataset.r;if(!k)return;DX[k]=+e.target.value;$('dxv_'+k).textContent=DX[k].toLocaleString()+e.target.dataset.u;dxOut()};
+$('dxOut').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='chat')say(`${A.find(x=>x.id===DX.area).name} ${DX.biz} 창업 자금 지원이 있나요?`);$(b.dataset.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 
 /* 행정 브레이크 */
 const BZ=[['cafe','휴게음식점 (카페)',1,1],['bake','제과점',1,1],['kor','일반음식점 (한식)',2,1],['bar','일반음식점 (주류)',2,1],['craft','공방/소품 판매',1,0]];
@@ -442,6 +488,7 @@ $('bkBiz').onclick=e=>{const b=e.target.closest('button');if(b){BK.biz=b.dataset
 $('bkOut').onchange=e=>{const c=e.target.closest('input[data-k]');if(!c)return;const dn=DONE[BK.shop+BK.biz];dn[c.dataset.k]=c.checked;c.closest('.ck').classList.toggle('done',c.checked);$('bkCnt').textContent=Object.values(dn).filter(Boolean).length+' / '+$('bkCk').querySelectorAll('input').length+' 준비'};
 $('bkImg').src=document.querySelector('#mapbox img').src;
 drawBrake();
+dxForm();
 
 /* 챗봇 */
 const ANS=[['서류','공고문 기준으로 신청서, 사업계획서, 본인 확인 서류가 공통으로 필요합니다. 사업마다 추가 서류가 달라 원문 목록을 함께 확인해 주세요.','남구 창업 지원사업 모집 공고'],
@@ -472,7 +519,7 @@ $('memos').innerHTML=[['업종 다변화','앞산카페거리는 카페 공급�
 $('demand').innerHTML=[['카페/디저트',42,72,'많음','차별화 컨설팅 우선'],['베이커리',18,9,'부족','창업 교육과 입지 안내 검토'],['공방/소품',15,5,'부족','관광 연계 업종으로 유도 검토'],['한식 음식점',27,88,'많음','기존 점포 경영 지원 우선'],['주점',9,31,'보통','현 수준 모니터링']].map(d=>`<tr><td>${d[0]}</td><td class="n">${d[1]}건</td><td class="n">${d[2]}개</td><td><span class="st" style="background:${d[3]==='부족'?'#2E7D5F':d[3]==='많음'?'#8A4B12':'rgba(255,255,255,.15)'}">${d[3]}</span></td><td>${d[4]}</td></tr>`).join('');
 
 /* 추진 단계와 데이터 */
-$('steps').innerHTML=[['1단계','데이터 목록화','앞산카페거리, 앞산맛둘레길 점포 데이터 정비와 지도 시각화'],['2단계','상권나침반과 행정 브레이크','조건별 입지 추천, 계약 전 인허가 리스크 진단과 구비서류 안내'],['3단계','챗봇과 행정담당자 모드','공식 공고문 RAG 챗봇, 낙수효과 시뮬레이터, 폐업 조기경보, 인허가 민원 분석'],['4단계','남구 전역 확산','성과 평가 뒤 안지랑곱창골목, 봉덕맛길 등으로 확대']].map(s=>`<div class="step"><b>${s[0]}</b><h3 style="font-size:18px;margin:4px 0 6px">${s[1]}</h3><div style="font-size:14px;color:var(--sub)">${s[2]}</div></div>`).join('');
+$('steps').innerHTML=[['1단계','데이터 목록화','앞산카페거리, 앞산맛둘레길 점포 데이터 정비와 지도 시각화'],['2단계','상권나침반, 리스크 진단, 행정 브레이크','조건별 입지 추천, 손익분기와 자금 기반 창업 리스크 진단, 계약 전 인허가 점검'],['3단계','챗봇과 행정담당자 모드','공식 공고문 RAG 챗봇, 낙수효과 시뮬레이터, 폐업 조기경보, 인허가 민원 분석'],['4단계','남구 전역 확산','성과 평가 뒤 안지랑곱창골목, 봉덕맛길 등으로 확대']].map(s=>`<div class="step"><b>${s[0]}</b><h3 style="font-size:18px;margin:4px 0 6px">${s[1]}</h3><div style="font-size:14px;color:var(--sub)">${s[2]}</div></div>`).join('');
 $('srcs').innerHTML=[['점포 수, 업종','남구 먹거리골목 업소현황, 소상공인 상가(상권)정보','점포 좌표'],['수요 지표','소상공인365 상권 정보','행정동 또는 상권'],['주거 인구','주민등록 인구 통계','행정동'],['주변 시설, 교통','공공시설, 관광지, 도시철도 위치 공공데이터','좌표'],['건축물 용도, 위반 여부','건축물대장 정보, 토지이용계획 정보','건물, 필지'],['인허가, 행정처분 이력','지방행정 인허가 데이터, 식품 행정처분 정보','업소'],['방문객 동선','통신 유동인구 데이터, 행사 방문객 집계','집계구, 관계기관 협의'],['상수도 사용량','상수도 사용량 구역 집계 (비식별)','구역, 관계기관 협의'],['휴업, 폐업 신고','지방행정 인허가 데이터 영업 상태','업소'],['임대료, 카드 매출','관계기관 협의 후 검토 (조기경보 연계 대상)','자료 미확보']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 
 /* ===== 행정담당자 모드 ===== */
