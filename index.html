@@ -147,7 +147,39 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:4px 0;cursor:pointer}
 .ck input{width:18px;height:18px;margin-top:2px;accent-color:var(--green)}
 .ck.done span{color:var(--sub);text-decoration:line-through}
-@media(max-width:980px){.bk{grid-template-columns:minmax(0,1fr)}}
+.mode{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
+.mode button{border:0;background:transparent;color:#D7E8E0;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;min-height:36px;white-space:nowrap}
+.mode button[aria-pressed=true]{background:var(--lamp);color:#2B1700}
+body[data-mode=admin] .u{display:none!important}
+body:not([data-mode=admin]) .ad{display:none!important}
+.adtag{display:inline-block;background:var(--lamp);color:#2B1700;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;margin-bottom:10px}
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.feat a{display:block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:16px;color:#fff;text-decoration:none}
+.feat a:hover{background:rgba(255,255,255,.14)}
+.feat b{display:block;font-size:17px;margin-bottom:4px}
+.feat span{font-size:14px;color:#CFE3D9}
+.brief{margin-top:16px;background:rgba(255,255,255,.06);border-radius:12px;padding:14px 18px}
+.brief li{margin:4px 0;color:#E8F2EC}
+.rng{width:100%;accent-color:var(--green)}
+.rngv{font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+.smap{position:relative;aspect-ratio:1189/776;border-radius:10px;overflow:hidden;background:#E8E6E0}
+.smap img,.smap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.orig{position:absolute;transform:translate(-50%,-50%);background:#123D33;color:#fff;border:2px solid #fff;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.apt{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid #17664F;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:#15201B;white-space:nowrap;text-align:center;line-height:1.35;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.apt.blind{border-color:#B3261E}
+.apt small{display:block;font-weight:600;color:#55625C}
+.alloc{display:flex;height:14px;border-radius:5px;overflow:hidden;gap:2px;margin:8px 0 6px}
+.pin.watch{background:#5FA58E}
+.lvl.watch{background:var(--soft);color:var(--green)}
+.rowbtn{border:0;background:none;padding:0;color:var(--green);font-weight:600;text-decoration:underline;text-align:left}
+tr.sel td{background:var(--soft)}
+.sig{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.sig .bar i.w{background:#B3261E}
+.hbar{display:grid;grid-template-columns:140px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;margin:7px 0}
+.kpis.lt .kpi{background:var(--card);border:1px solid var(--line)}
+.kpis.lt .kpi div{color:var(--sub)}.kpis.lt .kpi span{color:var(--warn)}
+@media(max-width:980px){.bk{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}.mode button{padding:6px 10px;font-size:13px}.sig,.hbar{grid-template-columns:110px minmax(0,1fr) 56px}}
 
 @media(max-width:980px){.app,.two,.chatbox,.dgrid{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}.detail{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.nav{display:none}.steps{grid-template-columns:minmax(0,1fr)}.mk .v{display:none}.legend{display:none}table{font-size:13px}th,td{padding:6px 4px}}
@@ -157,10 +189,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#map"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#17664F"/><path d="M4 26 12 13l5 7 4-5 9 11Z" fill="#fff"/><circle cx="24" cy="8.5" r="3.2" fill="#F09A36"/></svg>앞산 창업<b>ON</b></a>
-  <nav class="nav" aria-label="주 메뉴"><a href="#map">상권 지도</a><a href="#compass">상권나침반</a><a href="#brake">행정 브레이크</a><a href="#chat">정책 챗봇</a><a href="#dash">행정 대시보드</a><a href="#plan">데이터와 추진</a></nav>
+  <div class="mode" role="group" aria-label="화면 모드"><button type="button" data-m="user" aria-pressed="true">예비창업자 모드</button><button type="button" data-m="admin" aria-pressed="false">행정담당자 모드</button></div>
+  <nav class="nav u" aria-label="예비창업자 메뉴"><a href="#map">상권 지도</a><a href="#compass">상권나침반</a><a href="#brake">행정 브레이크</a><a href="#chat">정책 챗봇</a><a href="#plan">데이터와 추진</a></nav>
+  <nav class="nav ad" aria-label="행정담당자 메뉴"><a href="#dash">상권 대시보드</a><a href="#sim">낙수효과 시뮬레이터</a><a href="#risk">폐업 조기경보</a><a href="#permit">인허가 민원 분석</a><a href="#plan">데이터와 추진</a></nav>
 </div></header>
 
-<section class="hero band" id="map"><div class="wrap">
+<section class="hero band u" id="map"><div class="wrap">
   <h1>앞산 골목상권, 창업 전에 데이터로 먼저 걸어 보세요</h1>
   <p>남구 4개 골목상권의 점포와 업종, 수요를 한 지도에서 비교하고, 내 조건에 맞는 입지와 업종을 AI가 이유와 함께 추천합니다.</p>
   <span class="note">시연용 가상 데이터입니다. 지도만 실제이며 수치는 모두 예시입니다.</span>
@@ -182,7 +216,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   </div>
 </div></section>
 
-<section class="band" id="compass"><div class="wrap">
+<section class="band u" id="compass"><div class="wrap">
   <div class="sec-h"><div><h2>상권나침반, 나에게 맞는 입지 찾기</h2><p>조건을 바꾸면 바로 다시 계산합니다. 점수는 공개 데이터로 만든 참고 지표이며, 매출이나 성공을 보장하지 않습니다.</p></div></div>
   <div class="two">
     <div class="panel" id="form"></div>
@@ -190,7 +224,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   </div>
 </div></section>
 
-<section class="band" id="brake" style="padding-top:0"><div class="wrap">
+<section class="band u" id="brake" style="padding-top:0"><div class="wrap">
   <div class="sec-h"><div><h2>행정 브레이크, 계약 전에 한 번 멈추세요</h2><p>유동인구만 보고 계약했다가 건축물 용도, 위반건축물, 설비, 기존 업소의 처분 이력 때문에 영업신고가 반려되는 일을 막습니다. 점포를 누르면 AI가 건축물대장, 토지이용계획, 인허가 이력을 함께 확인해 계약 전 리스크와 남구청 구비서류를 알려 줍니다.</p></div></div>
   <div class="bk">
     <div class="panel">
@@ -203,7 +237,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   </div>
 </div></section>
 
-<section class="band" id="chat" style="padding-top:0"><div class="wrap">
+<section class="band u" id="chat" style="padding-top:0"><div class="wrap">
   <div class="sec-h"><div><h2>창업 지원정책 AI 안내</h2><p>남구, 대구시, 중앙부처의 공식 공고문만 찾아 답하고 근거 문서를 함께 보여 줍니다.</p></div></div>
   <div class="chatbox">
     <div class="panel">
@@ -216,7 +250,21 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   </div>
 </div></section>
 
-<section class="band dash" id="dash"><div class="wrap">
+<section class="hero band ad" id="admin"><div class="wrap">
+  <span class="adtag">행정담당자 모드</span>
+  <h1>골목의 변화를 먼저 보고, 먼저 지원합니다</h1>
+  <p>예비창업자 화면에 쌓인 관심 업종, 점검 결과와 공공 데이터를 모아 남구 담당자의 정책 판단을 돕습니다. 예산을 어디에 먼저 쓸지, 어느 골목을 먼저 찾아갈지 AI가 근거와 함께 제안합니다.</p>
+  <span class="note">시연용 가상 데이터입니다. 개인이나 개별 점포를 식별하지 않는 구역 단위 집계를 전제로 합니다.</span>
+  <div class="feat">
+    <a href="#dash"><b>상권 대시보드</b><span>4개 골목 점포 추이와 창업 관심 대비 공급</span></a>
+    <a href="#sim"><b>낙수효과 시뮬레이터</b><span>행사 방문객이 어느 골목에서 끊기는지, 예산을 어디에 쓸지</span></a>
+    <a href="#risk"><b>폐업 조기경보</b><span>매출, 상수도, 휴폐업 신호가 겹치는 구역을 먼저 찾기</span></a>
+    <a href="#permit"><b>인허가 민원 분석</b><span>계약 전 점검에서 자주 걸리는 문제와 사전 상담 수요</span></a>
+  </div>
+  <div class="brief"><b style="color:#FFD2A1">이번 주 AI 브리핑</b><ul style="margin:6px 0 0;padding-left:20px" id="brief"></ul></div>
+</div></section>
+
+<section class="band dash ad" id="dash"><div class="wrap">
   <div class="sec-h"><div><h2>앞산맛둘레길은 늘고, 봉덕맛길은 4분기째 줄고 있습니다</h2><p>정책 담당자용 행정 대시보드 | 대상 4개 골목상권 | 2026년 2분기 기준</p></div></div>
   <div class="kpis" id="kpis"></div>
   <div class="dgrid">
@@ -225,6 +273,40 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   </div>
   <div class="dark" style="margin-top:16px"><h3>창업 관심 대비 기존 점포</h3><p style="margin:0 0 10px;font-size:14px;color:#BFD8CC">예비창업자가 입력한 관심 업종(개인 식별 불가 집계)과 현재 점포 수를 비교합니다.</p>
     <div class="scroll"><table><thead><tr><th>업종</th><th class="n">관심 등록</th><th class="n">기존 점포</th><th>공급</th><th>검토 의견</th></tr></thead><tbody id="demand"></tbody></table></div></div>
+</div></section>
+
+<section class="band ad" id="sim"><div class="wrap">
+  <div class="sec-h"><div><h2>낙수효과 시뮬레이터</h2><p>행사나 관광 방문객이 어느 골목까지 걸어 내려오는지 추정하고, 닿지 않는 사각지대 골목에 대구로페이 인센티브나 가로환경 개선 예산을 먼저 배정하도록 제안합니다.</p></div></div>
+  <div class="two">
+    <div class="panel" id="simForm"></div>
+    <div class="cards">
+      <div class="panel"><div class="smap" id="simMap"><img class="mapimg" alt="앞산 일대 지도 위에 행사 장소에서 4개 골목으로 이어지는 방문객 흐름이 표시된 지도"><svg id="simSvg" viewBox="0 0 100 65.27" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+        <div class="keys" style="margin-top:8px"><span><i style="background:#17664F"></i>방문객 흐름 (굵을수록 많음)</span><span><i style="background:#B3261E"></i>낙수효과 사각지대 (도달률 10% 미만)</span></div></div>
+      <div class="panel" id="simOut"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band ad" id="risk" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><div><h2>폐업 위기 조기경보</h2><p>카드 매출 하락, 상수도 사용량 감소, 휴업과 폐업 신고가 한 구역에서 함께 나타나면 경보를 띄웁니다. 구청이 먼저 경영안정자금이나 업종전환 사업을 안내할 수 있습니다.</p></div></div>
+  <div class="kpis lt" id="riskKpi"></div>
+  <div class="two" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
+    <div class="panel"><div class="chips" id="riskF" style="margin-bottom:10px"></div>
+      <div class="smap" id="riskMap"><img class="mapimg" alt="앞산 일대 지도 위에 골목 구간별 폐업 위기 단계가 색으로 표시된 지도"></div>
+      <div class="scroll" style="margin-top:12px"><table class="src-t"><thead><tr><th>구역</th><th class="n">카드 매출</th><th class="n">상수도</th><th class="n">휴폐업</th><th>단계</th></tr></thead><tbody id="riskT"></tbody></table></div>
+      <p style="font-size:12px;color:var(--sub);margin:8px 0 0">경보 기준 : 카드 매출 전년 동기 대비 -15% 이하, 상수도 사용량 -20% 이하, 최근 3개월 휴업 또는 폐업 신고 2건 이상. 3개 모두 해당하면 경보, 2개 주의, 1개 관심.</p></div>
+    <div class="panel" id="riskOut" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band ad" id="permit" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><div><h2>인허가 민원 분석</h2><p>예비창업자가 행정 브레이크로 점검한 결과를 모아, 계약 전에 자주 걸리는 문제와 골목별 사전 상담 수요를 보여 줍니다.</p></div></div>
+  <div class="kpis lt" id="pmKpi"></div>
+  <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="panel"><h3 style="font-size:18px;margin-bottom:8px">리스크 유형별 점검 건수 <span style="font-size:13px;color:var(--sub);font-weight:400">최근 3개월</span></h3><div id="pmBar"></div></div>
+    <div class="panel"><h3 style="font-size:18px;margin-bottom:8px">골목별 점검 현황</h3><div class="scroll"><table class="src-t"><thead><tr><th>골목</th><th class="n">점검</th><th class="n">위험 판정</th><th>많이 묻는 업종</th></tr></thead><tbody id="pmT"></tbody></table></div>
+      <div id="pmMemo" style="margin-top:14px"></div></div>
+  </div>
 </div></section>
 
 <section class="band" id="plan"><div class="wrap">
@@ -390,8 +472,90 @@ $('memos').innerHTML=[['업종 다변화','앞산카페거리는 카페 공급�
 $('demand').innerHTML=[['카페/디저트',42,72,'많음','차별화 컨설팅 우선'],['베이커리',18,9,'부족','창업 교육과 입지 안내 검토'],['공방/소품',15,5,'부족','관광 연계 업종으로 유도 검토'],['한식 음식점',27,88,'많음','기존 점포 경영 지원 우선'],['주점',9,31,'보통','현 수준 모니터링']].map(d=>`<tr><td>${d[0]}</td><td class="n">${d[1]}건</td><td class="n">${d[2]}개</td><td><span class="st" style="background:${d[3]==='부족'?'#2E7D5F':d[3]==='많음'?'#8A4B12':'rgba(255,255,255,.15)'}">${d[3]}</span></td><td>${d[4]}</td></tr>`).join('');
 
 /* 추진 단계와 데이터 */
-$('steps').innerHTML=[['1단계','데이터 목록화','앞산카페거리, 앞산맛둘레길 점포 데이터 정비와 지도 시각화'],['2단계','상권나침반과 행정 브레이크','조건별 입지 추천, 계약 전 인허가 리스크 진단과 구비서류 안내'],['3단계','챗봇과 대시보드','공식 공고문 RAG 챗봇, 행정 담당자 대시보드'],['4단계','남구 전역 확산','성과 평가 뒤 안지랑곱창골목, 봉덕맛길 등으로 확대']].map(s=>`<div class="step"><b>${s[0]}</b><h3 style="font-size:18px;margin:4px 0 6px">${s[1]}</h3><div style="font-size:14px;color:var(--sub)">${s[2]}</div></div>`).join('');
-$('srcs').innerHTML=[['점포 수, 업종','남구 먹거리골목 업소현황, 소상공인 상가(상권)정보','점포 좌표'],['수요 지표','소상공인365 상권 정보','행정동 또는 상권'],['주거 인구','주민등록 인구 통계','행정동'],['주변 시설, 교통','공공시설, 관광지, 도시철도 위치 공공데이터','좌표'],['건축물 용도, 위반 여부','건축물대장 정보, 토지이용계획 정보','건물, 필지'],['인허가, 행정처분 이력','지방행정 인허가 데이터, 식품 행정처분 정보','업소'],['임대료, 카드 매출','관계기관 협의 후 검토','자료 미확보']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('steps').innerHTML=[['1단계','데이터 목록화','앞산카페거리, 앞산맛둘레길 점포 데이터 정비와 지도 시각화'],['2단계','상권나침반과 행정 브레이크','조건별 입지 추천, 계약 전 인허가 리스크 진단과 구비서류 안내'],['3단계','챗봇과 행정담당자 모드','공식 공고문 RAG 챗봇, 낙수효과 시뮬레이터, 폐업 조기경보, 인허가 민원 분석'],['4단계','남구 전역 확산','성과 평가 뒤 안지랑곱창골목, 봉덕맛길 등으로 확대']].map(s=>`<div class="step"><b>${s[0]}</b><h3 style="font-size:18px;margin:4px 0 6px">${s[1]}</h3><div style="font-size:14px;color:var(--sub)">${s[2]}</div></div>`).join('');
+$('srcs').innerHTML=[['점포 수, 업종','남구 먹거리골목 업소현황, 소상공인 상가(상권)정보','점포 좌표'],['수요 지표','소상공인365 상권 정보','행정동 또는 상권'],['주거 인구','주민등록 인구 통계','행정동'],['주변 시설, 교통','공공시설, 관광지, 도시철도 위치 공공데이터','좌표'],['건축물 용도, 위반 여부','건축물대장 정보, 토지이용계획 정보','건물, 필지'],['인허가, 행정처분 이력','지방행정 인허가 데이터, 식품 행정처분 정보','업소'],['방문객 동선','통신 유동인구 데이터, 행사 방문객 집계','집계구, 관계기관 협의'],['상수도 사용량','상수도 사용량 구역 집계 (비식별)','구역, 관계기관 협의'],['휴업, 폐업 신고','지방행정 인허가 데이터 영업 상태','업소'],['임대료, 카드 매출','관계기관 협의 후 검토 (조기경보 연계 대상)','자료 미확보']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ===== 행정담당자 모드 ===== */
+document.querySelectorAll('.mapimg').forEach(i=>i.src=document.querySelector('#mapbox img').src);
+const ADM=['admin','dash','sim','risk','permit'];
+function setMode(m,jump){document.body.dataset.mode=m;document.querySelectorAll('.mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  if(jump){history.replaceState(null,'',m==='admin'?'#admin':'#map');window.scrollTo(0,0)}}
+document.querySelector('.mode').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m,true)};
+setMode(ADM.includes(location.hash.slice(1))?'admin':'user');
+if(location.hash)setTimeout(()=>{const t=document.getElementById(location.hash.slice(1));t&&t.scrollIntoView()},0);
+$('brief').innerHTML=['앞산빨래터공원 행사 방문객의 봉덕맛길 도달률이 4%로 가장 낮습니다. <a href="#sim" style="color:#FFD2A1">시뮬레이터에서 보기</a>','봉덕맛길 1구간이 매출, 상수도, 휴폐업 신호가 모두 겹쳐 경보 단계입니다. <a href="#risk" style="color:#FFD2A1">조기경보 보기</a>','앞산카페거리 계약 전 점검의 41%가 용도변경 문제입니다. 사전 상담창구 운영을 검토해 보세요. <a href="#permit" style="color:#FFD2A1">민원 분석 보기</a>'].map(t=>`<li>${t}</li>`).join('');
+
+/* 낙수효과 시뮬레이터 */
+const ORI=[{id:'laundry',name:'앞산빨래터공원 행사',x:64,y:76,base:{mat:38,cafe:16,anji:6,bong:4}},{id:'cable',name:'앞산케이블카 주말 방문',x:52,y:92,base:{cafe:30,mat:22,anji:8,bong:2}},{id:'park',name:'앞산공원 봄꽃 시즌',x:55,y:72,base:{cafe:26,mat:28,anji:10,bong:3}}];
+const TL=[['pay','대구로페이 추가 적립',.9],['sign','골목 안내 사인 설치',.4],['street','가로환경 개선',.6],['tour','스탬프 투어, 연계 셔틀',.8]];
+const SM={o:'laundry',v:20000,bud:5,tl:{pay:1,street:1}};
+const won=m=>m>=10000?(m/10000).toFixed(1)+'억 원':Math.round(m).toLocaleString()+'만 원';
+function simCalc(){const o=ORI.find(x=>x.id===SM.o),tf=TL.reduce((s,t)=>s+(SM.tl[t[0]]?t[2]:0),0);
+  const w=A.map(a=>(1/(o.base[a.id]+2))*(a.t[4]<a.t[3]?1.3:1)),ws=w.reduce((s,x)=>s+x,0);
+  return{o,tf,rows:A.map((a,i)=>{const r=o.base[a.id],sh=w[i]/ws,up=Math.min(tf*sh*SM.bud*1.2,25),af=Math.round((r+up)*10)/10,add=Math.round(SM.v*up/100);return{a,r,sh,af,add,spend:add*1.2,blind:r<10}})}}
+function drawSim(){
+  $('simForm').innerHTML=`<div class="lbl">행사, 방문 거점</div><div class="chips" data-s="o">${ORI.map(o=>`<button type="button" class="chip" data-k="${o.id}" aria-pressed="${SM.o===o.id}">${esc(o.name)}</button>`).join('')}</div>
+   <div class="lbl" style="margin-top:16px"><label for="simV">예상 방문객</label><span class="rngv" id="simVv">${SM.v.toLocaleString()}명</span></div><input class="rng" type="range" id="simV" min="5000" max="50000" step="5000" value="${SM.v}">
+   <div class="lbl" style="margin-top:16px"><label for="simB">투입 예산</label><span class="rngv" id="simBv">${SM.bud}억 원</span></div><input class="rng" type="range" id="simB" min="1" max="10" step="1" value="${SM.bud}">
+   <div class="lbl" style="margin-top:16px">정책 수단 <span>여러 개 선택</span></div><div class="chips" data-s="tl">${TL.map(t=>`<button type="button" class="chip" data-k="${t[0]}" aria-pressed="${!!SM.tl[t[0]]}">${esc(t[1])}</button>`).join('')}</div>
+   <p style="font-size:13px;color:var(--sub);margin:16px 0 0">도달률은 행사 방문객 중 해당 골목에서 결제하거나 머문 비율의 추정치입니다. 효과 계수와 1인 소비액(1만 2천 원)은 시연용 가정입니다.</p>`;
+  simOut()}
+function simOut(){const {o,tf,rows}=simCalc(),Y=0.6527;
+  $('simSvg').innerHTML=rows.map(r=>{const x1=o.x,y1=o.y*Y,x2=r.a.x,y2=r.a.y*Y,cx=(x1+x2)/2+(y2-y1)*.25,cy=(y1+y2)/2-(x2-x1)*.25*Y;
+    return`<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${r.af<10?'#B3261E':'#17664F'}" stroke-opacity=".85" stroke-width="${.35+r.af*.055}" ${r.af<10?'stroke-dasharray="1.2 1"':''} stroke-linecap="round"/>`}).join('');
+  const box=$('simMap');box.querySelectorAll('.orig,.apt').forEach(n=>n.remove());
+  box.insertAdjacentHTML('beforeend',`<span class="orig" style="left:${o.x}%;top:${o.y}%">★ ${esc(o.name.split(' ')[0])}</span>`+rows.map(r=>`<span class="apt${r.af<10?' blind':''}" style="left:${r.a.x}%;top:${r.a.y}%">${esc(r.a.name)}<small>${r.r}%${tf?' → '+r.af+'%':''}</small></span>`).join(''));
+  const blind=rows.filter(r=>r.blind).sort((x,y)=>x.r-y.r),top=rows.slice().sort((x,y)=>y.r-x.r)[0],tot=rows.reduce((s,r)=>s+r.spend,0),addV=rows.reduce((s,r)=>s+r.add,0);
+  const tools=TL.filter(t=>SM.tl[t[0]]).map(t=>t[1]);
+  const ai=!tf?`${o.name} 방문객은 ${top.a.name}(${top.r}%)에 몰리고 ${blind.map(b=>b.a.name+' '+b.r+'%').join(', ')}는 낙수효과 사각지대입니다. 왼쪽에서 정책 수단을 하나 이상 고르면 예산 배정안을 만들어 드립니다.`
+   :`${o.name} 방문객은 ${top.a.name}(${top.r}%)에 몰리고, ${blind.map(b=>b.a.name+' '+b.r+'%').join(', ')}는 사각지대입니다. 예산 ${SM.bud}억 원의 ${Math.round(blind[0].sh*100)}%를 ${blind[0].a.name}에 먼저 배정하고 ${tools.join(', ')}를 함께 쓰면 도달률이 ${blind[0].r}%에서 ${blind[0].af}%로 오를 것으로 추정합니다.`;
+  $('simOut').innerHTML=`<div class="ai"><b>AI 예산 배정 제안</b>${esc(ai)}<span class="src">추정 모형 : 거점과 골목 사이 거리, 동선, 과거 행사 결제 분포 (연계 예정) | 시연 수치는 가정</span></div>
+   <div class="lbl" style="margin-top:14px">골목별 예산 배정 <span>도달률이 낮고 점포가 줄어드는 골목 우선</span></div>
+   <div class="alloc">${rows.map((r,i)=>`<span style="width:${r.sh*100}%;background:${CC[i]}"></span>`).join('')}</div>
+   <div class="keys">${rows.map((r,i)=>`<span><i style="background:${CC[i]}"></i>${esc(r.a.name)} ${(SM.bud*r.sh).toFixed(1)}억</span>`).join('')}</div>
+   <div class="scroll" style="margin-top:12px"><table class="src-t"><thead><tr><th>골목</th><th class="n">도달률</th><th class="n">정책 후</th><th class="n">추가 방문</th><th class="n">추가 소비</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.a.name)}${r.blind?' <span class="lvl hi" style="font-size:11px;padding:1px 6px">사각지대</span>':''}</td><td class="n">${r.r}%</td><td class="n">${tf?r.af+'%':'-'}</td><td class="n">${tf?r.add.toLocaleString()+'명':'-'}</td><td class="n">${tf?won(r.spend):'-'}</td></tr>`).join('')}</tbody></table></div>
+   <div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:14px"><div>추가 방문 합계 <b style="font-size:20px;display:block">${tf?addV.toLocaleString()+'명':'-'}</b></div><div>골목 추가 소비 (행사 1회) <b style="font-size:20px;display:block;color:var(--green)">${tf?won(tot):'-'}</b></div></div>`}
+$('simForm').onclick=e=>{const b=e.target.closest('button'),g=e.target.closest('[data-s]');if(!b||!g)return;if(g.dataset.s==='o')SM.o=b.dataset.k;else SM.tl[b.dataset.k]=!SM.tl[b.dataset.k];drawSim()};
+$('simForm').oninput=e=>{if(e.target.id==='simV'){SM.v=+e.target.value;$('simVv').textContent=SM.v.toLocaleString()+'명'}if(e.target.id==='simB'){SM.bud=+e.target.value;$('simBv').textContent=SM.bud+'억 원'}simOut()};
+drawSim();
+
+/* 폐업 조기경보 */
+const BL=[{id:'b1',name:'봉덕맛길 1구간',sh:'봉1',x:80,y:19,n:14,s:[-22,-28,3]},{id:'b2',name:'봉덕맛길 2구간',sh:'봉2',x:86,y:28,n:11,s:[-12,-24,1]},{id:'a1',name:'안지랑곱창골목 북측',sh:'안1',x:22,y:47,n:16,s:[-17,-9,2]},{id:'a2',name:'안지랑곱창골목 남측',sh:'안2',x:27,y:57,n:13,s:[-5,-3,0]},
+ {id:'c1',name:'앞산카페거리 북측',sh:'카1',x:36,y:58,n:21,s:[-8,-11,1]},{id:'c2',name:'앞산카페거리 남측',sh:'카2',x:43,y:69,n:17,s:[-19,-21,1]},{id:'m1',name:'앞산맛둘레길 서측',sh:'맛1',x:66,y:58,n:28,s:[6,2,0]},{id:'m2',name:'앞산맛둘레길 동측',sh:'맛2',x:76,y:66,n:24,s:[-3,-6,1]}];
+const LV=['ok','watch','mid','hi'],LVK={ok:'정상',watch:'관심',mid:'주의',hi:'경보'};
+const hit=b=>[b.s[0]<=-15,b.s[1]<=-20,b.s[2]>=2],lvOf=b=>LV[hit(b).filter(Boolean).length];
+const RS={f:'all',sel:'b1',reg:{}};
+function drawRisk(){
+  const cnt=k=>BL.filter(b=>lvOf(b)===k).length;
+  $('riskKpi').innerHTML=[['경보 구역',cnt('hi')+'곳','3개 신호 모두 해당'],['주의 구역',cnt('mid')+'곳','2개 신호 해당'],['지원 안내 등록',Object.keys(RS.reg).filter(k=>RS.reg[k]).length+'곳','담당자 확인 후 안내'],['감시 대상 점포',BL.reduce((s,b)=>s+b.n,0)+'곳','8개 구역 집계']].map(k=>`<div class="kpi"><div>${k[0]}</div><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+  $('riskF').innerHTML=[['all','전체 구역'],['mid','주의 이상'],['hi','경보만']].map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${RS.f===k}">${l}</button>`).join('');
+  const show=BL.filter(b=>RS.f==='all'||(RS.f==='hi'?lvOf(b)==='hi':['hi','mid'].includes(lvOf(b)))).sort((x,y)=>LV.indexOf(lvOf(y))-LV.indexOf(lvOf(x)));
+  const box=$('riskMap');box.querySelectorAll('.pin').forEach(n=>n.remove());
+  show.forEach(b=>{const p=document.createElement('button');p.type='button';p.className='pin '+lvOf(b);p.style.cssText=`left:${b.x}%;top:${b.y}%;width:40px;height:40px;font-size:12px`;p.textContent=b.sh;p.setAttribute('aria-pressed',RS.sel===b.id);p.setAttribute('aria-label',b.name+' '+LVK[lvOf(b)]);p.onclick=()=>{RS.sel=b.id;drawRisk()};box.appendChild(p)});
+  const pc=(v,w)=>`<span style="color:${w?'var(--warn)':'inherit'};font-weight:${w?700:400}">${v>0?'+':''}${v}%</span>`;
+  $('riskT').innerHTML=show.map(b=>{const h=hit(b);return`<tr class="${RS.sel===b.id?'sel':''}"><td><button type="button" class="rowbtn" data-id="${b.id}">${esc(b.name)}</button></td><td class="n">${pc(b.s[0],h[0])}</td><td class="n">${pc(b.s[1],h[1])}</td><td class="n" style="${h[2]?'color:var(--warn);font-weight:700':''}">${b.s[2]}건</td><td><span class="lvl ${lvOf(b)}" style="font-size:12px;padding:2px 7px">${LVK[lvOf(b)]}</span></td></tr>`}).join('');
+  const b=BL.find(x=>x.id===RS.sel),h=hit(b),lv=lvOf(b),c=h.filter(Boolean).length;
+  const sup=[];if(c>=2)sup.push(['소상공인 경영안정자금 안내','운영 자금 부담을 먼저 낮춥니다']);if(c>=1)sup.push(['경영 컨설팅 연계','매출 하락 원인 진단과 판로 지원']);if(h[0]&&h[2])sup.push(['업종전환, 재창업 지원사업 안내','폐업 예정 점포의 다음 선택지 안내']);if(!sup.length)sup.push(['정기 모니터링','다음 분기 지표를 계속 확인합니다']);
+  const why=[h[0]?`카드 매출이 전년보다 ${-b.s[0]}% 줄었고`:'',h[1]?`상수도 사용량이 ${-b.s[1]}% 줄어 실제 영업 시간이 짧아진 것으로 보이며`:'',h[2]?`최근 3개월 휴업, 폐업 신고가 ${b.s[2]}건 있습니다`:''].filter(Boolean).join(', ');
+  const ai=c?`${b.name}은 ${why}. ${c===3?'여러 신호가 한꺼번에 겹쳐 연쇄 폐업 가능성이 높습니다. 이번 달 안에 현장 방문과 지원 안내를 권합니다.':c===2?'두 신호가 겹쳐 다음 분기에 경보로 바뀔 수 있습니다. 지원사업을 미리 안내해 보세요.':'아직 한 가지 신호만 보입니다. 다음 분기까지 지켜보세요.'}`:`${b.name}은 세 지표 모두 기준 안에 있습니다. 매출이 ${b.s[0]>0?'늘고':'유지되고'} 있어 별도 조치는 필요하지 않습니다.`;
+  const sig=[['카드 매출 (전년 대비)',b.s[0],-15,'%',40],['상수도 사용량',b.s[1],-20,'%',40],['휴업, 폐업 신고 (3개월)',b.s[2],2,'건',5]];
+  $('riskOut').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h3 style="font-size:20px">${esc(b.name)} <span style="font-size:13px;color:var(--sub);font-weight:400">점포 ${b.n}곳</span></h3><span class="lvl ${lv}">${LVK[lv]}</span></div>
+   <div style="margin-top:12px">${sig.map((s,i)=>`<div class="sig"><span>${s[0]}</span><span class="bar"><i class="${h[i]?'w':''}" style="width:${Math.min(Math.abs(s[1])/s[4]*100,100)}%"></i></span><span class="val" style="text-align:right;${h[i]?'color:var(--warn)':''}">${s[1]>0&&s[3]==='%'?'+':''}${s[1]}${s[3]}</span></div>`).join('')}</div>
+   <div class="ai" style="margin-top:12px"><b>AI 위기 진단</b>${esc(ai)}<span class="src">카드 매출, 상수도 사용량은 관계기관 협의 후 구역 단위 비식별 집계로 연계 예정</span></div>
+   <div class="lbl" style="margin-top:14px">추천 지원</div>${sup.map(s=>`<div class="doc"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join('')}
+   ${c>=1?`<button type="button" class="primary" id="regBtn" style="margin-top:6px">${RS.reg[b.id]?'안내 대상 등록됨 (다시 누르면 취소)':'이 구역 점포 '+b.n+'곳을 지원 안내 대상으로 등록'}</button><p style="font-size:12px;color:var(--sub);margin:8px 0 0">등록하면 담당자 확인 뒤 안내 문자나 방문 상담 일정이 만들어집니다 (시연 화면에서는 실제 발송 없음).</p>`:''}`;
+}
+$('riskF').onclick=e=>{const b=e.target.closest('button');if(b){RS.f=b.dataset.k;drawRisk()}};
+$('riskT').onclick=e=>{const b=e.target.closest('[data-id]');if(b){RS.sel=b.dataset.id;drawRisk()}};
+$('riskOut').onclick=e=>{if(e.target.id==='regBtn'){RS.reg[RS.sel]=!RS.reg[RS.sel];drawRisk()}};
+drawRisk();
+
+/* 인허가 민원 분석 */
+$('pmKpi').innerHTML=[['계약 전 점검','412건','최근 3개월'],['위험 판정','18%','74건'],['사전 상담 연결','57건','건축, 위생 담당'],['영업신고 반려','목표 30% 감소','도입 전 대비']].map(k=>`<div class="kpi"><div>${k[0]}</div><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+const PB=[['용도변경 필요',148],['정화조 용량',63],['급수, 오배수 설비',51],['주차 기준',41],['위반건축물',37],['행정처분 승계',22]];
+$('pmBar').innerHTML=PB.map(r=>`<div class="hbar"><span>${r[0]}</span><span class="bar"><i style="width:${r[1]/148*100}%;${r[0]==='위반건축물'||r[0]==='행정처분 승계'?'background:#B3261E':''}"></i></span><span class="val" style="text-align:right">${r[1]}건</span></div>`).join('')+'<p style="font-size:12px;color:var(--sub);margin:10px 0 0">빨간 막대는 영업신고 반려로 이어질 수 있는 위험 유형입니다. 한 번 점검에 여러 유형이 함께 나올 수 있습니다.</p>';
+$('pmT').innerHTML=[['앞산카페거리',156,'12%','일반음식점 (한식)'],['앞산맛둘레길',121,'15%','일반음식점 (주류)'],['안지랑곱창골목',83,'31%','일반음식점 (주류)'],['봉덕맛길',52,'21%','휴게음식점 (카페)']].map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}건</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+$('pmMemo').innerHTML=[['사전 상담창구 제안','앞산카페거리 점검의 41%가 용도변경 문제입니다. 건축, 위생 담당이 함께 하는 창업 사전 상담창구를 월 2회 운영해 보세요.'],['건물주 안내','안지랑곱창골목은 위반건축물 표기 점포 비율이 높습니다. 임대 전 시정 안내를 건물주에게 먼저 보내는 방안을 검토해 보세요.']].map(m=>`<div class="ai" style="margin-bottom:8px"><b>${m[0]}</b>${m[1]}</div>`).join('');
 }
 </script>
 </body>
