@@ -128,6 +128,27 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .src-t td,.src-t th{border-bottom:1px solid var(--line)}
 footer{background:var(--forest);color:#BFD8CC;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.bkmap{position:relative;aspect-ratio:1189/776;border-radius:10px;overflow:hidden;background:#E8E6E0;margin-bottom:12px}
+.bkmap img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:700;font-size:15px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.35);padding:0}
+.pin[aria-pressed=true]{outline:4px solid #123D33;outline-offset:1px;transform:translate(-50%,-50%) scale(1.15)}
+.pin.hi{background:#B3261E}.pin.mid{background:#D9822B}.pin.ok{background:#17664F}
+.lvl{display:inline-block;border-radius:6px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.lvl.hi{background:#B3261E;color:#fff}.lvl.mid{background:#F09A36;color:#2B1700}.lvl.ok{background:var(--green);color:light-dark(#fff,#0F1714)}
+.facts{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;font-size:14px}
+.facts div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:4px 0}
+.facts span{color:var(--sub);white-space:nowrap}
+.risk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.risk:last-child{border-bottom:0}
+.risk b{display:block;font-size:15px}
+.risk .dp{color:var(--sub);font-size:12px}
+.ckg h4{margin:12px 0 4px;font-size:13px;color:var(--green)}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:4px 0;cursor:pointer}
+.ck input{width:18px;height:18px;margin-top:2px;accent-color:var(--green)}
+.ck.done span{color:var(--sub);text-decoration:line-through}
+@media(max-width:980px){.bk{grid-template-columns:minmax(0,1fr)}}
+
 @media(max-width:980px){.app,.two,.chatbox,.dgrid{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line)}.detail{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.nav{display:none}.steps{grid-template-columns:minmax(0,1fr)}.mk .v{display:none}.legend{display:none}table{font-size:13px}th,td{padding:6px 4px}}
 @media(prefers-reduced-motion:reduce){.mk{transition:none}}
@@ -136,7 +157,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#map"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#17664F"/><path d="M4 26 12 13l5 7 4-5 9 11Z" fill="#fff"/><circle cx="24" cy="8.5" r="3.2" fill="#F09A36"/></svg>앞산 창업<b>ON</b></a>
-  <nav class="nav" aria-label="주 메뉴"><a href="#map">상권 지도</a><a href="#compass">상권나침반</a><a href="#chat">정책 챗봇</a><a href="#dash">행정 대시보드</a><a href="#plan">데이터와 추진</a></nav>
+  <nav class="nav" aria-label="주 메뉴"><a href="#map">상권 지도</a><a href="#compass">상권나침반</a><a href="#brake">행정 브레이크</a><a href="#chat">정책 챗봇</a><a href="#dash">행정 대시보드</a><a href="#plan">데이터와 추진</a></nav>
 </div></header>
 
 <section class="hero band" id="map"><div class="wrap">
@@ -166,6 +187,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <div class="two">
     <div class="panel" id="form"></div>
     <div class="cards" id="results"></div>
+  </div>
+</div></section>
+
+<section class="band" id="brake" style="padding-top:0"><div class="wrap">
+  <div class="sec-h"><div><h2>행정 브레이크, 계약 전에 한 번 멈추세요</h2><p>유동인구만 보고 계약했다가 건축물 용도, 위반건축물, 설비, 기존 업소의 처분 이력 때문에 영업신고가 반려되는 일을 막습니다. 점포를 누르면 AI가 건축물대장, 토지이용계획, 인허가 이력을 함께 확인해 계약 전 리스크와 남구청 구비서류를 알려 줍니다.</p></div></div>
+  <div class="bk">
+    <div class="panel">
+      <div class="lbl">하려는 업종</div><div class="chips" id="bkBiz"></div>
+      <div class="lbl" style="margin-top:16px">점검할 점포 <span>핀 색은 선택한 업종 기준 위험도</span></div>
+      <div class="bkmap" id="bkMap"><img id="bkImg" alt="앞산 일대 지도 위에 점검 대상 가상 점포 5곳이 표시된 지도"></div>
+      <div id="bkInfo"></div>
+    </div>
+    <div class="panel" id="bkOut" aria-live="polite"></div>
   </div>
 </div></section>
 
@@ -266,6 +300,67 @@ $('form').onclick=e=>{const b=e.target.closest('button'),g=e.target.closest('[da
 $('results').onclick=e=>{const b=e.target.closest('[data-go]');if(b){S.area=b.dataset.go;drawMap();$('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
 recalc();
 
+/* 행정 브레이크 */
+const BZ=[['cafe','휴게음식점 (카페)',1,1],['bake','제과점',1,1],['kor','일반음식점 (한식)',2,1],['bar','일반음식점 (주류)',2,1],['craft','공방/소품 판매',1,0]];
+const SH=[
+ {id:'A',name:'앞산카페거리 A 점포',x:35,y:57,fl:'1층',m2:45,g:1,use:'제1종 근린생활시설 (소매점)',zone:'제2종 일반주거지역',viol:0,water:'있음',septic:'10인용 (소형)',sep:0,hist:'없음',park:'기준 충족'},
+ {id:'B',name:'앞산카페거리 B 점포',x:47,y:72,fl:'2층',m2:60,g:2,use:'제2종 근린생활시설 (사무소)',zone:'제2종 일반주거지역',viol:0,water:'없음',septic:'공공하수도 연결',sep:1,hist:'없음',park:'기준 충족',office:1},
+ {id:'C',name:'앞산맛둘레길 C 점포',x:70,y:58,fl:'1층',m2:120,g:2,use:'제2종 근린생활시설 (일반음식점)',zone:'일반상업지역',viol:0,water:'있음',septic:'공공하수도 연결',sep:1,hist:'영업정지 1개월 (4개월 전)',park:'기준 충족'},
+ {id:'D',name:'안지랑 D 점포',x:23,y:49,fl:'1층',m2:70,g:0,use:'단독주택 (일부 점포 사용)',zone:'제2종 일반주거지역',viol:1,water:'있음',septic:'10인용 (소형)',sep:0,hist:'없음',park:'확인 필요'},
+ {id:'E',name:'봉덕맛길 E 점포',x:80,y:26,fl:'1층',m2:90,g:1,use:'제1종 근린생활시설 (휴게음식점)',zone:'제2종 일반주거지역',viol:0,water:'있음',septic:'15인용 (소형)',sep:0,hist:'없음',park:'1면 부족'}];
+const BK={biz:'kor',shop:'A'},DONE={};
+const RANK={hi:3,mid:2,ok:1},LVN={hi:'계약 보류 권고',mid:'계약 전 확인 필요',ok:'큰 걸림돌 없음'},LVS={hi:'위험',mid:'주의',ok:'양호'};
+function diag(s,bid){
+  const b=BZ.find(x=>x[0]===bid),need=b[2],food=b[3],R=[],ck=[];
+  const add=(lv,t,d,dp,ai)=>R.push({lv,t,d,dp,ai});
+  const chg=s.g>0&&s.g<need;
+  if(s.g===0)add('hi','건축물 용도 : 근린생활시설이 아님',`${s.use.split(" (")[0]}이라 그대로는 ${b[1]} 영업이 어렵습니다. 근린생활시설로 용도변경 허가 또는 신고가 먼저 필요합니다.`,'남구청 건축 담당','근린생활시설로 용도변경');
+  else if(chg)add('mid','건축물 용도 : 제2종 근린생활시설로 변경 필요',`제1종 근린생활시설이라 ${b[1]} 영업신고 전에 제2종 근린생활시설로 용도를 바꿔야 합니다. 같은 시설군 안의 변경이라 건축물대장 기재내용 변경 대상인지 먼저 확인하세요.`,'남구청 건축 담당','제2종 근린생활시설로 용도변경');
+  else if(s.office&&food)add('mid','건축물 용도 : 세부 용도 변경 필요','같은 제2종 근린생활시설이지만 세부 용도가 사무소입니다. 음식점으로 건축물대장 기재 내용을 바꾸는 절차가 필요합니다.','남구청 건축 담당','사무소에서 음식점으로 세부 용도 변경');
+  else add('ok','건축물 용도 : 업종과 맞음',`${s.use}로 ${b[1]} 영업이 가능한 용도입니다.`,'건축물대장');
+  if(s.viol)add('hi','위반건축물 표기 있음','건축물대장에 무단 증축 위반 표기가 있습니다. 시정 전에는 영업신고가 수리되지 않을 수 있어, 임대인과 시정 일정과 비용 부담을 계약서에 먼저 정해야 합니다.','남구청 건축 담당','위반건축물 시정');
+  else add('ok','위반건축물 표기 없음','건축물대장에 위반 표기가 없습니다.','건축물대장');
+  if(food){
+    if(s.water==='없음')add('hi','주방 급수, 오배수 설비 없음',`${s.fl} 사무 공간이라 싱크대 급수와 오수 배관이 없습니다. 배관 신설이 가능한지, 아래층 누수 위험과 공사비를 건물주와 먼저 확인하세요.`,'건물주 협의, 설비 업체','싱크대 급수와 오배수 배관 신설');
+    else add('ok','주방 급수, 오배수 설비 있음','기존 급수와 배수 설비가 있어 주방 설치가 가능해 보입니다. 기름 분리 장치 설치 여부는 현장에서 확인하세요.','현장 확인');
+    if(!s.sep&&need===2)add('mid','정화조 처리용량 검토 필요',`정화조가 ${s.septic}입니다. 일반음식점은 오수 발생량이 커서 용량 증설이나 변경 신고가 필요할 수 있습니다.`,'남구청 환경 담당','정화조 용량');
+    else if(!s.sep)add('ok','정화조 용량','지금 업종 기준으로는 큰 문제가 없어 보입니다. 좌석 수를 늘리면 다시 검토하세요.','남구청 환경 담당');
+    if(s.hist!=='없음')add('hi','기존 업소 행정처분 이력',`기존 영업자에게 ${s.hist} 이력이 있습니다. 영업을 넘겨받으면 처분 효과가 1년간 승계될 수 있어, 새로 신고할지 양수할지 먼저 정해야 합니다.`,'남구청 위생 담당','기존 업소 행정처분 승계 여부');
+    else add('ok','기존 업소 행정처분 이력 없음','최근 행정처분 이력이 검색되지 않습니다.','인허가 이력');
+  }
+  if(chg)add('mid','부설주차장 기준 다시 산정',s.park==='기준 충족'?'용도를 바꾸면 주차 대수 기준이 다시 계산됩니다. 지금은 충족하지만 변경 후 기준으로 다시 확인하세요.':`용도를 바꾸면 주차 대수 기준이 다시 계산됩니다. 지금도 ${s.park} 상태라 주차장 설치나 비용 부담이 생길 수 있습니다.`,'남구청 교통 담당','부설주차장 기준');
+  else if(s.park!=='기준 충족')add('mid','주차 기준 확인 필요',`주차 현황이 "${s.park}"입니다. 영업 전에 현장과 담당 부서에서 확인하세요.`,'남구청 교통 담당','주차 기준');
+  const lv=R.reduce((m,r)=>RANK[r.lv]>RANK[m]?r.lv:m,'ok');
+  ck.push(['계약 전 직접 확인',['건축물대장 열람 (정부24)','토지이용계획 확인 (토지이음)','등기사항증명서로 임대인 확인']]);
+  const bd=[];if(s.g===0||chg||(s.office&&food))bd.push('용도변경 신청서와 설계도서 (건축사 작성)');if(s.viol)bd.push('위반건축물 시정 완료 확인');if(bd.length)ck.push(['남구청 건축 담당',bd]);
+  if(food){const w=['영업신고서','식품위생교육 이수증','건강진단결과서 (보건증)','임대차계약서 사본'];if(s.hist!=='없음')w.push('기존 업소 행정처분 내역 조회');ck.push(['남구청 위생 담당',w]);
+    if(!s.sep&&need===2)ck.push(['남구청 환경 담당',['개인하수처리시설(정화조) 용량 검토와 변경 신고']]);
+    ck.push(['기타 기관',['LPG 사용 시 가스시설 완성검사 증명서','사업자등록 신청 (세무서)']]);}
+  else ck.push(['기타 기관',['사업자등록 신청 (세무서)']]);
+  return{b,R,lv,ck};
+}
+function drawBrake(){
+  $('bkBiz').innerHTML=BZ.map(b=>`<button type="button" class="chip" data-k="${b[0]}" aria-pressed="${BK.biz===b[0]}">${esc(b[1])}</button>`).join('');
+  const box=$('bkMap');box.querySelectorAll('.pin').forEach(n=>n.remove());
+  SH.forEach(s=>{const d=diag(s,BK.biz),p=document.createElement('button');p.type='button';p.className='pin '+d.lv;p.textContent=s.id;p.style.left=s.x+'%';p.style.top=s.y+'%';p.setAttribute('aria-pressed',BK.shop===s.id);p.setAttribute('aria-label',s.name+', '+LVN[d.lv]);p.onclick=()=>{BK.shop=s.id;drawBrake()};box.appendChild(p)});
+  const s=SH.find(x=>x.id===BK.shop),d=diag(s,BK.biz);
+  $('bkInfo').innerHTML=`<h3 style="font-size:18px;margin-bottom:8px">${esc(s.name)} <span style="font-size:13px;color:var(--sub);font-weight:400">가상 점포</span></h3><div class="facts">${[['층, 면적',s.fl+' '+s.m2+'㎡'],['건축물 용도',s.use],['용도지역',s.zone],['위반건축물',s.viol?'표기 있음':'없음'],['급수, 오배수',s.water],['정화조',s.septic],['기존 업소 처분',s.hist],['주차',s.park]].map(f=>`<div><span>${f[0]}</span><b style="font-weight:600;text-align:right">${esc(f[1])}</b></div>`).join('')}</div>`;
+  const key=BK.shop+BK.biz,dn=DONE[key]||(DONE[key]={});
+  const iss=d.R.filter(r=>r.lv!=='ok'),all=d.ck.reduce((n,g)=>n+g[1].length,0),got=Object.values(dn).filter(Boolean).length;
+  const ai=iss.length?`${s.use.split(' (')[0]}인 ${s.fl} 점포에서 ${d.b[1]} 영업을 하려면 ${iss.map(r=>r.ai).join(', ')} 검토가 필요합니다. ${d.lv==='hi'?'지금 상태로는 영업신고가 반려될 수 있으니 계약을 잠시 멈추고 담당 부서에 먼저 문의하세요.':'계약서에 이 절차의 비용 부담과 일정을 함께 적어 두세요.'}`:`${d.b[1]} 기준으로 건축물 용도와 이력에 큰 걸림돌은 보이지 않습니다. 아래 서류를 준비하면 됩니다.`;
+  $('bkOut').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h3 style="font-size:20px">${esc(s.name)}, ${esc(d.b[1])}</h3><span class="lvl ${d.lv}">${LVN[d.lv]}</span></div>
+   <div class="ai" style="margin-top:12px"><b>AI 행정 리스크 경고</b>${esc(ai)}<span class="src">교차 확인 자료 (연계 예정) : 건축물대장, 토지이용계획, 식품 인허가와 행정처분 이력 | 최종 판단은 남구청 담당 부서</span></div>
+   <div class="lbl" style="margin-top:16px">점검 결과 <span>${iss.length}건 확인 필요</span></div>
+   <div>${d.R.map(r=>`<div class="risk"><span><span class="lvl ${r.lv}" style="font-size:12px;padding:2px 7px">${LVS[r.lv]}</span></span><div><b>${esc(r.t)}</b>${esc(r.d)}<div class="dp">확인처 : ${esc(r.dp)}</div></div></div>`).join('')}</div>
+   <div class="lbl" style="margin-top:16px">부서별 구비서류 체크리스트 <span id="bkCnt">${got} / ${all} 준비</span></div>
+   <div class="ckg" id="bkCk">${d.ck.map((g,gi)=>`<h4>${esc(g[0])}</h4>${g[1].map((t,ti)=>{const k=gi+'_'+ti;return`<label class="ck${dn[k]?' done':''}"><input type="checkbox" data-k="${k}"${dn[k]?' checked':''}><span>${esc(t)}</span></label>`}).join('')}`).join('')}</div>
+   <p style="font-size:12px;color:var(--sub);margin:12px 0 0">점포와 점검 결과는 시연용 가상 데이터입니다. 부서명과 서류는 예시이며, 실제 서비스에서는 남구 민원 안내 기준으로 연결합니다.</p>`;
+}
+$('bkBiz').onclick=e=>{const b=e.target.closest('button');if(b){BK.biz=b.dataset.k;drawBrake()}};
+$('bkOut').onchange=e=>{const c=e.target.closest('input[data-k]');if(!c)return;const dn=DONE[BK.shop+BK.biz];dn[c.dataset.k]=c.checked;c.closest('.ck').classList.toggle('done',c.checked);$('bkCnt').textContent=Object.values(dn).filter(Boolean).length+' / '+$('bkCk').querySelectorAll('input').length+' 준비'};
+$('bkImg').src=document.querySelector('#mapbox img').src;
+drawBrake();
+
 /* 챗봇 */
 const ANS=[['서류','공고문 기준으로 신청서, 사업계획서, 본인 확인 서류가 공통으로 필요합니다. 사업마다 추가 서류가 달라 원문 목록을 함께 확인해 주세요.','남구 창업 지원사업 모집 공고'],
  ['임대','점포 임대료를 돕는 사업이 1건 검색됩니다. 지원 한도와 기간은 공고마다 바뀌니 원문을 확인해 주세요.','대구시 소상공인 지원사업 공고'],
@@ -295,8 +390,8 @@ $('memos').innerHTML=[['업종 다변화','앞산카페거리는 카페 공급�
 $('demand').innerHTML=[['카페/디저트',42,72,'많음','차별화 컨설팅 우선'],['베이커리',18,9,'부족','창업 교육과 입지 안내 검토'],['공방/소품',15,5,'부족','관광 연계 업종으로 유도 검토'],['한식 음식점',27,88,'많음','기존 점포 경영 지원 우선'],['주점',9,31,'보통','현 수준 모니터링']].map(d=>`<tr><td>${d[0]}</td><td class="n">${d[1]}건</td><td class="n">${d[2]}개</td><td><span class="st" style="background:${d[3]==='부족'?'#2E7D5F':d[3]==='많음'?'#8A4B12':'rgba(255,255,255,.15)'}">${d[3]}</span></td><td>${d[4]}</td></tr>`).join('');
 
 /* 추진 단계와 데이터 */
-$('steps').innerHTML=[['1단계','데이터 목록화','앞산카페거리, 앞산맛둘레길 점포 데이터 정비와 지도 시각화'],['2단계','상권나침반','조건 입력, 가중치 점수 추천, 추천 근거 설명'],['3단계','챗봇과 대시보드','공식 공고문 RAG 챗봇, 행정 담당자 대시보드'],['4단계','남구 전역 확산','성과 평가 뒤 안지랑곱창골목, 봉덕맛길 등으로 확대']].map(s=>`<div class="step"><b>${s[0]}</b><h3 style="font-size:18px;margin:4px 0 6px">${s[1]}</h3><div style="font-size:14px;color:var(--sub)">${s[2]}</div></div>`).join('');
-$('srcs').innerHTML=[['점포 수, 업종','남구 먹거리골목 업소현황, 소상공인 상가(상권)정보','점포 좌표'],['수요 지표','소상공인365 상권 정보','행정동 또는 상권'],['주거 인구','주민등록 인구 통계','행정동'],['주변 시설, 교통','공공시설, 관광지, 도시철도 위치 공공데이터','좌표'],['임대료, 카드 매출','관계기관 협의 후 검토','자료 미확보']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('steps').innerHTML=[['1단계','데이터 목록화','앞산카페거리, 앞산맛둘레길 점포 데이터 정비와 지도 시각화'],['2단계','상권나침반과 행정 브레이크','조건별 입지 추천, 계약 전 인허가 리스크 진단과 구비서류 안내'],['3단계','챗봇과 대시보드','공식 공고문 RAG 챗봇, 행정 담당자 대시보드'],['4단계','남구 전역 확산','성과 평가 뒤 안지랑곱창골목, 봉덕맛길 등으로 확대']].map(s=>`<div class="step"><b>${s[0]}</b><h3 style="font-size:18px;margin:4px 0 6px">${s[1]}</h3><div style="font-size:14px;color:var(--sub)">${s[2]}</div></div>`).join('');
+$('srcs').innerHTML=[['점포 수, 업종','남구 먹거리골목 업소현황, 소상공인 상가(상권)정보','점포 좌표'],['수요 지표','소상공인365 상권 정보','행정동 또는 상권'],['주거 인구','주민등록 인구 통계','행정동'],['주변 시설, 교통','공공시설, 관광지, 도시철도 위치 공공데이터','좌표'],['건축물 용도, 위반 여부','건축물대장 정보, 토지이용계획 정보','건물, 필지'],['인허가, 행정처분 이력','지방행정 인허가 데이터, 식품 행정처분 정보','업소'],['임대료, 카드 매출','관계기관 협의 후 검토','자료 미확보']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 }
 </script>
 </body>
